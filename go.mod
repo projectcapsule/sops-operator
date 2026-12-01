@@ -4,7 +4,7 @@ go 1.27.2
 
 require (
 	cloud.google.com/go/kms v1.35.0
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	github.com/AdaLogics/go-fuzz-headers v0.0.0-20240806141605-e8a1dd7889d6
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.23.3
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.15.0
