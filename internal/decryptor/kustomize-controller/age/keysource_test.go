@@ -304,7 +304,7 @@ func TestMasterKey_ToMap(t *testing.T) {
 		Identities:   mockIdentities, // must never be included
 		EncryptedKey: "some-encrypted-key",
 	}
-	g.Expect(key.ToMap()).To(Equal(map[string]interface{}{
+	g.Expect(key.ToMap()).To(Equal(map[string]any{
 		"recipient": mockRecipient,
 		"enc":       key.EncryptedKey,
 	}))

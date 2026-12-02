@@ -69,9 +69,7 @@ func TokenFromAADConfig(c AADConfig) (t *Token, err error) {
 	if c.TenantID != "" && c.ClientID != "" {
 		if c.ClientSecret != "" {
 			if token, err = azidentity.NewClientSecretCredential(c.TenantID, c.ClientID, c.ClientSecret, &azidentity.ClientSecretCredentialOptions{
-				ClientOptions: azcore.ClientOptions{
-					Cloud: c.GetCloudConfig(),
-				},
+				Cloud: c.GetCloudConfig(),
 			}); err != nil {
 				return t, err
 			}
@@ -87,9 +85,7 @@ func TokenFromAADConfig(c AADConfig) (t *Token, err error) {
 
 			if token, err = azidentity.NewClientCertificateCredential(c.TenantID, c.ClientID, certs, pk, &azidentity.ClientCertificateCredentialOptions{
 				SendCertificateChain: c.ClientCertificateSendChain,
-				ClientOptions: azcore.ClientOptions{
-					Cloud: c.GetCloudConfig(),
-				},
+				Cloud:                c.GetCloudConfig(),
 			}); err != nil {
 				return nil, err
 			}
@@ -101,9 +97,7 @@ func TokenFromAADConfig(c AADConfig) (t *Token, err error) {
 	switch {
 	case c.Tenant != "" && c.AppID != "" && c.Password != "":
 		if token, err = azidentity.NewClientSecretCredential(c.Tenant, c.AppID, c.Password, &azidentity.ClientSecretCredentialOptions{
-			ClientOptions: azcore.ClientOptions{
-				Cloud: c.GetCloudConfig(),
-			},
+			Cloud: c.GetCloudConfig(),
 		}); err != nil {
 			return t, err
 		}

@@ -48,11 +48,9 @@ func TestSopsSecretUpdateStatusPostsReadiness(t *testing.T) {
 			require.NoError(t, sopsv1alpha1.AddToScheme(scheme))
 
 			stored := &sopsv1alpha1.SopsSecret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:       "secret",
-					Namespace:  "default",
-					Generation: 7,
-				},
+				Name:       "secret",
+				Namespace:  "default",
+				Generation: 7,
 			}
 			client := fake.NewClientBuilder().
 				WithScheme(scheme).
@@ -101,7 +99,7 @@ func TestSopsSecretUpdateStatusReturnsFetchError(t *testing.T) {
 		Client: fake.NewClientBuilder().WithScheme(scheme).Build(),
 	}
 	err := reconciler.updateStatus(context.Background(), nil, &sopsv1alpha1.SopsSecret{
-		ObjectMeta: metav1.ObjectMeta{Name: "missing", Namespace: "default"},
+		Name: "missing", Namespace: "default",
 	})
 	require.Error(t, err)
 }

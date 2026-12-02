@@ -141,7 +141,7 @@ func TestMasterKey_Encrypt_SOPS_Compat(t *testing.T) {
 	// We don't call `sops.MasterKey.Decrypt()` directly to avoid issues with
 	// session and config setup.
 	config := awsv1.Config{
-		Region:   awsv1.String("us-west-2"),
+		Region:   new("us-west-2"),
 		Endpoint: &testKMSServerURL,
 	}
 	t.Setenv("AWS_ACCESS_KEY_ID", "id")
@@ -204,7 +204,7 @@ func TestMasterKey_Decrypt_SOPS_Compat(t *testing.T) {
 	// session and config setup.
 	dataKey := []byte("decrypt-compat")
 	config := awsv1.Config{
-		Region:   awsv1.String("us-west-2"),
+		Region:   new("us-west-2"),
 		Endpoint: &testKMSServerURL,
 	}
 	t.Setenv("AWS_ACCESS_KEY_ID", "id")
@@ -260,7 +260,7 @@ func TestMasterKey_ToMap(t *testing.T) {
 			"env": "test",
 		},
 	}
-	g.Expect(key.ToMap()).To(Equal(map[string]interface{}{
+	g.Expect(key.ToMap()).To(Equal(map[string]any{
 		"arn":        "test-arn",
 		"role":       "test-role",
 		"created_at": "0001-01-01T00:00:00Z",
@@ -387,7 +387,7 @@ func createTestMasterKey(arn string) MasterKey {
 // epResolver is a dummy resolver that points to the local test KMS server
 type epResolver struct{}
 
-func (e epResolver) ResolveEndpoint(service, region string, options ...interface{}) (aws.Endpoint, error) {
+func (e epResolver) ResolveEndpoint(service, region string, options ...any) (aws.Endpoint, error) {
 	return aws.Endpoint{
 		URL: testKMSServerURL,
 	}, nil

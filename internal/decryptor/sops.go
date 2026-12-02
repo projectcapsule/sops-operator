@@ -62,17 +62,15 @@ const (
 	maxEncryptedFileSize int64 = 5 << 20
 )
 
-var (
-	// sopsFormatToString is the counterpart to
-	// https://github.com/mozilla/sops/blob/v3.7.2/cmd/sops/formats/formats.go#L16
-	sopsFormatToString = map[formats.Format]string{
-		formats.Binary: "binary",
-		formats.Dotenv: "dotenv",
-		formats.Ini:    "INI",
-		formats.Json:   "JSON",
-		formats.Yaml:   "YAML",
-	}
-)
+// sopsFormatToString is the counterpart to
+// https://github.com/mozilla/sops/blob/v3.7.2/cmd/sops/formats/formats.go#L16
+var sopsFormatToString = map[formats.Format]string{
+	formats.Binary: "binary",
+	formats.Dotenv: "dotenv",
+	formats.Ini:    "INI",
+	formats.Json:   "JSON",
+	formats.Yaml:   "YAML",
+}
 
 // Decryptor performs decryption operations for a v1.Kustomization.
 // The only supported decryption provider at present is
@@ -388,8 +386,7 @@ func (d *SOPSDecryptor) loadKeyServiceServers() {
 }
 
 func sopsUserErr(msg string, err error) error {
-	var userErr sops.UserError
-	if errors.As(err, &userErr) {
+	if userErr, ok := errors.AsType[sops.UserError](err); ok {
 		err = errors.New(userErr.UserError())
 	}
 

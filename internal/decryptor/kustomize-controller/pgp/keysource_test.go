@@ -358,7 +358,7 @@ func TestMasterKey_ToMap(t *testing.T) {
 
 	key := MasterKeyFromFingerprint(mockFingerprint)
 	key.EncryptedKey = "data"
-	g.Expect(key.ToMap()).To(Equal(map[string]interface{}{
+	g.Expect(key.ToMap()).To(Equal(map[string]any{
 		"fp":         mockFingerprint,
 		"created_at": key.CreationDate.UTC().Format(time.RFC3339),
 		"enc":        key.EncryptedKey,

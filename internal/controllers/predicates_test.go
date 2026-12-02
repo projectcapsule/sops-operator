@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	sopsv1alpha1 "github.com/peak-scale/sops-operator/api/v1alpha1"
-	"github.com/peak-scale/sops-operator/internal/api"
 	capmeta "github.com/projectcapsule/capsule/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -109,10 +108,9 @@ func TestSopsProviderStatusPredicateLifecycleEvents(t *testing.T) {
 func TestPrimaryResourcePredicate(t *testing.T) {
 	t.Parallel()
 
-	oldProvider := &sopsv1alpha1.SopsProvider{ObjectMeta: metav1.ObjectMeta{
+	oldProvider := &sopsv1alpha1.SopsProvider{
 		Generation: 1,
-		Labels:     map[string]string{"environment": "prod"},
-	}}
+		Labels:     map[string]string{"environment": "prod"}}
 
 	t.Run("status only update", func(t *testing.T) {
 		newProvider := oldProvider.DeepCopy()
@@ -168,13 +166,11 @@ func providerItem(
 	ready metav1.ConditionStatus,
 ) *sopsv1alpha1.SopsProviderItemStatus {
 	return &sopsv1alpha1.SopsProviderItemStatus{
-		Origin: api.Origin{Name: name, Namespace: namespace, UID: uid},
-		Condition: metav1.Condition{
-			Type:               "Ready",
-			Status:             ready,
-			Reason:             "Loaded",
-			Message:            "loaded",
-			LastTransitionTime: metav1.Now(),
-		},
+		Name: name, Namespace: namespace, UID: uid,
+		Type:               "Ready",
+		Status:             ready,
+		Reason:             "Loaded",
+		Message:            "loaded",
+		LastTransitionTime: metav1.Now(),
 	}
 }

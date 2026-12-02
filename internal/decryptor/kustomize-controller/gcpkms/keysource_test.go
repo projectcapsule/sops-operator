@@ -64,7 +64,7 @@ func TestMasterKey_ToMap(t *testing.T) {
 		ResourceID:     testResourceID,
 		EncryptedKey:   "this is encrypted",
 	}
-	g.Expect(key.ToMap()).To(Equal(map[string]interface{}{
+	g.Expect(key.ToMap()).To(Equal(map[string]any{
 		"resource_id": testResourceID,
 		"enc":         "this is encrypted",
 		"created_at":  "2016-10-31T10:00:00Z",

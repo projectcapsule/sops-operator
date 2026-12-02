@@ -89,11 +89,9 @@ var _ = Describe("GPG SOPS Tests", Label("gpg"), func() {
 
 	It("GPG Encryption Tests", func() {
 		provider1 := &sopsv1alpha1.SopsProvider{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "gpg-provider-1",
-				Labels: map[string]string{
-					"e2e-test": suiteLabelValue,
-				},
+			Name: "gpg-provider-1",
+			Labels: map[string]string{
+				"e2e-test": suiteLabelValue,
 			},
 			Spec: sopsv1alpha1.SopsProviderSpec{
 				SOPSSelectors: []*api.NamespacedSelector{
@@ -131,11 +129,9 @@ var _ = Describe("GPG SOPS Tests", Label("gpg"), func() {
 		}
 
 		provider2 := &sopsv1alpha1.SopsProvider{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "gpg-provider-2",
-				Labels: map[string]string{
-					"e2e-test": suiteLabelValue,
-				},
+			Name: "gpg-provider-2",
+			Labels: map[string]string{
+				"e2e-test": suiteLabelValue,
 			},
 			Spec: sopsv1alpha1.SopsProviderSpec{
 				SOPSSelectors: []*api.NamespacedSelector{
@@ -192,12 +188,10 @@ var _ = Describe("GPG SOPS Tests", Label("gpg"), func() {
 
 		By("Create Namespaces, which where secrets can be sourced from", func() {
 			ns1 := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "ns-gpg-provider-1",
-					Labels: map[string]string{
-						"e2e-test": suiteLabelValue,
-						"customer": "gpg-1",
-					},
+				Name: "ns-gpg-provider-1",
+				Labels: map[string]string{
+					"e2e-test": suiteLabelValue,
+					"customer": "gpg-1",
 				},
 			}
 
@@ -205,12 +199,10 @@ var _ = Describe("GPG SOPS Tests", Label("gpg"), func() {
 			Expect(err).Should(Succeed())
 
 			ns2 := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "ns-gpg-provider-2",
-					Labels: map[string]string{
-						"e2e-test": suiteLabelValue,
-						"customer": "gpg-2",
-					},
+				Name: "ns-gpg-provider-2",
+				Labels: map[string]string{
+					"e2e-test": suiteLabelValue,
+					"customer": "gpg-2",
 				},
 			}
 

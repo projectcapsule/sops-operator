@@ -294,11 +294,11 @@ func LoadFromYAMLFile[T client.Object](path string) (T, error) {
 	return *obj, nil
 }
 
-func EventuallyCreation(f interface{}) AsyncAssertion {
+func EventuallyCreation(f any) AsyncAssertion {
 	return Eventually(f, defaultTimeoutInterval, defaultPollInterval)
 }
 
-func DeepCompare(expected, actual interface{}) (bool, string) {
+func DeepCompare(expected, actual any) (bool, string) {
 	expVal := reflect.ValueOf(expected)
 	actVal := reflect.ValueOf(actual)
 
@@ -310,8 +310,8 @@ func DeepCompare(expected, actual interface{}) (bool, string) {
 	switch expVal.Kind() {
 	case reflect.Slice, reflect.Array:
 		// Convert slices to []interface{} for ElementsMatch.
-		expSlice := make([]interface{}, expVal.Len())
-		actSlice := make([]interface{}, actVal.Len())
+		expSlice := make([]any, expVal.Len())
+		actSlice := make([]any, actVal.Len())
 		for i := 0; i < expVal.Len(); i++ {
 			expSlice[i] = expVal.Index(i).Interface()
 		}
@@ -348,6 +348,6 @@ type dummyT struct {
 	errors []string
 }
 
-func (d *dummyT) Errorf(format string, args ...interface{}) {
+func (d *dummyT) Errorf(format string, args ...any) {
 	d.errors = append(d.errors, fmt.Sprintf(format, args...))
 }
