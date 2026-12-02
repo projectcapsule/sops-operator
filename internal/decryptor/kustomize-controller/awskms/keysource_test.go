@@ -23,6 +23,8 @@ import (
 	awsv1 "github.com/aws/aws-sdk-go/aws"
 	sessionv1 "github.com/aws/aws-sdk-go/aws/session"
 	kmsv1 "github.com/aws/aws-sdk-go/service/kms"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
 	. "github.com/onsi/gomega"
 	"github.com/ory/dockertest/v4"
 )
@@ -44,24 +46,26 @@ const (
 // It then runs all the tests, which can make use of the various `test*` variables.
 func TestMain(m *testing.M) {
 	// Uses a sensible default on Windows (TCP/HTTP) and Linux/MacOS (socket)
-	pool, err := dockertest.NewPool("")
+	ctx := context.Background()
+	pool, err := dockertest.NewPool(ctx, "")
 	if err != nil {
 		logger.Fatalf("could not connect to docker: %s", err)
 	}
 
 	// Pull the image, create a container based on it, and run it
 	// resource, err := pool.Run("nsmithuk/local-kms", testLocalKMSVersion, []string{})
-	resource, err := pool.RunWithOptions(&dockertest.RunOptions{
-		Repository:   testLocalKMSImage,
-		Tag:          testLocalKMSTag,
-		ExposedPorts: []string{"8080"},
-	})
+	resource, err := pool.Run(ctx, testLocalKMSImage,
+		dockertest.WithTag(testLocalKMSTag),
+		dockertest.WithContainerConfig(func(c *container.Config) {
+			c.ExposedPorts = network.PortSet{network.MustParsePort("8080/tcp"): {}}
+		}),
+	)
 	if err != nil {
 		logger.Fatalf("could not start resource: %s", err)
 	}
 
 	purgeResource := func() {
-		if err := pool.Purge(resource); err != nil {
+		if err := pool.Close(ctx); err != nil {
 			logger.Printf("could not purge resource: %s", err)
 		}
 	}
@@ -76,8 +80,8 @@ func TestMain(m *testing.M) {
 	}
 
 	var key *kms.CreateKeyOutput
-	if err := pool.Retry(func() error {
-		key, err = kmsClient.CreateKey(context.TODO(), &kms.CreateKeyInput{})
+	if err := pool.Retry(ctx, 0, func() error {
+		key, err = kmsClient.CreateKey(ctx, &kms.CreateKeyInput{})
 		if err != nil {
 			return err
 		}
@@ -101,7 +105,7 @@ func TestMain(m *testing.M) {
 	}
 
 	// This can't be deferred, as os.Exit simpy does not care
-	if err := pool.Purge(resource); err != nil {
+	if err := pool.Close(ctx); err != nil {
 		logger.Fatalf("could not purge resource: %s", err)
 	}
 
