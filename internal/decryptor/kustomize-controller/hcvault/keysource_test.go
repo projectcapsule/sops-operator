@@ -17,7 +17,7 @@ import (
 	"github.com/getsops/sops/v3/hcvault"
 	"github.com/hashicorp/vault/api"
 	. "github.com/onsi/gomega"
-	"github.com/ory/dockertest/v3"
+	"github.com/ory/dockertest/v4"
 )
 
 var (

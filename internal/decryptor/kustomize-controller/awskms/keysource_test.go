@@ -24,7 +24,7 @@ import (
 	sessionv1 "github.com/aws/aws-sdk-go/aws/session"
 	kmsv1 "github.com/aws/aws-sdk-go/service/kms"
 	. "github.com/onsi/gomega"
-	"github.com/ory/dockertest/v3"
+	"github.com/ory/dockertest/v4"
 )
 
 var (
