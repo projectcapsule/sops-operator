@@ -5,7 +5,7 @@ runs:
   steps:
     - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
       with:
-        devbox-version: 0.18.4
+        devbox-version: 0.23.0
         enable-cache: 'true'
         disable-nix-access-token: 'true'
     - name: Locate Go caches
