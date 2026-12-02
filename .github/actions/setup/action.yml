@@ -3,9 +3,16 @@ description: Install the locked Devbox environment and restore Go and ko caches.
 runs:
   using: composite
   steps:
+    - name: Set Devbox version
+      id: devbox
+      shell: bash
+      env:
+        # renovate: datasource=github-releases depName=jetify-com/devbox
+        DEVBOX_VERSION: 0.23.0
+      run: echo "version=${DEVBOX_VERSION}" >> "$GITHUB_OUTPUT"
     - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
       with:
-        devbox-version: 0.23.0
+        devbox-version: ${{ steps.devbox.outputs.version }}
         enable-cache: 'true'
         disable-nix-access-token: 'true'
     - name: Locate Go caches
