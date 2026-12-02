@@ -194,8 +194,8 @@ func (key *MasterKey) ToString() string {
 }
 
 // ToMap converts the MasterKey to a map for serialization purposes.
-func (key *MasterKey) ToMap() map[string]interface{} {
-	out := make(map[string]interface{})
+func (key *MasterKey) ToMap() map[string]any {
+	out := make(map[string]any)
 	out["recipient"] = key.Recipient
 	out["enc"] = key.EncryptedKey
 

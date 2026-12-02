@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	"maps"
 	"os"
 	"regexp"
 	"strings"
@@ -183,8 +184,8 @@ func (key *MasterKey) ToString() string {
 }
 
 // ToMap converts the MasterKey to a map for serialization purposes.
-func (key MasterKey) ToMap() map[string]interface{} {
-	out := make(map[string]interface{})
+func (key MasterKey) ToMap() map[string]any {
+	out := make(map[string]any)
 	out["arn"] = key.Arn
 
 	if key.Role != "" {
@@ -196,9 +197,7 @@ func (key MasterKey) ToMap() map[string]interface{} {
 
 	if key.EncryptionContext != nil {
 		outcontext := make(map[string]string)
-		for k, v := range key.EncryptionContext {
-			outcontext[k] = v
-		}
+		maps.Copy(outcontext, key.EncryptionContext)
 
 		out["context"] = outcontext
 	}

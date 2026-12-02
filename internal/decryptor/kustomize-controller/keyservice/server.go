@@ -4,7 +4,9 @@
 package keyservice
 
 import (
+	context0 "context"
 	"fmt"
+	"maps"
 
 	"github.com/getsops/sops/v3/keyservice"
 	"github.com/peak-scale/sops-operator/internal/decryptor/kustomize-controller/age"
@@ -13,7 +15,6 @@ import (
 	"github.com/peak-scale/sops-operator/internal/decryptor/kustomize-controller/gcpkms"
 	"github.com/peak-scale/sops-operator/internal/decryptor/kustomize-controller/hcvault"
 	"github.com/peak-scale/sops-operator/internal/decryptor/kustomize-controller/pgp"
-	"golang.org/x/net/context"
 )
 
 // Server is a key service server that uses SOPS MasterKeys to fulfill
@@ -79,7 +80,7 @@ func NewServer(options ...ServerOption) keyservice.KeyServiceServer {
 
 // Encrypt takes an encrypt request and encrypts the provided plaintext with
 // the provided key, returning the encrypted result.
-func (ks Server) Encrypt(ctx context.Context, req *keyservice.EncryptRequest) (*keyservice.EncryptResponse, error) {
+func (ks Server) Encrypt(ctx context0.Context, req *keyservice.EncryptRequest) (*keyservice.EncryptResponse, error) {
 	key := req.GetKey()
 	switch k := key.GetKeyType().(type) {
 	case *keyservice.Key_PgpKey:
@@ -147,7 +148,7 @@ func (ks Server) Encrypt(ctx context.Context, req *keyservice.EncryptRequest) (*
 
 // Decrypt takes a decrypt request and decrypts the provided ciphertext with
 // the provided key, returning the decrypted result.
-func (ks Server) Decrypt(ctx context.Context, req *keyservice.DecryptRequest) (*keyservice.DecryptResponse, error) {
+func (ks Server) Decrypt(ctx context0.Context, req *keyservice.DecryptRequest) (*keyservice.DecryptResponse, error) {
 	key := req.GetKey()
 	switch k := key.GetKeyType().(type) {
 	case *keyservice.Key_PgpKey:
@@ -294,9 +295,7 @@ func (ks *Server) decryptWithHCVault(key *keyservice.VaultKey, ciphertext []byte
 
 func (ks *Server) encryptWithAWSKMS(key *keyservice.KmsKey, plaintext []byte) ([]byte, error) {
 	context := make(map[string]string)
-	for key, val := range key.GetContext() {
-		context[key] = val
-	}
+	maps.Copy(context, key.GetContext())
 
 	awsKey := awskms.MasterKey{
 		Arn:               key.GetArn(),
@@ -316,9 +315,7 @@ func (ks *Server) encryptWithAWSKMS(key *keyservice.KmsKey, plaintext []byte) ([
 
 func (ks *Server) decryptWithAWSKMS(key *keyservice.KmsKey, cipherText []byte) ([]byte, error) {
 	context := make(map[string]string)
-	for key, val := range key.GetContext() {
-		context[key] = val
-	}
+	maps.Copy(context, key.GetContext())
 
 	awsKey := awskms.MasterKey{
 		Arn:               key.GetArn(),

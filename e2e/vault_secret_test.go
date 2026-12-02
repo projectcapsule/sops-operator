@@ -90,11 +90,9 @@ var _ = Describe("Vault SOPS Tests", Label("vault"), func() {
 
 	It("Vault Encryption Tests", func() {
 		provider := &sopsv1alpha1.SopsProvider{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "vault-provider-1",
-				Labels: map[string]string{
-					"e2e-test": suiteLabelValue,
-				},
+			Name: "vault-provider-1",
+			Labels: map[string]string{
+				"e2e-test": suiteLabelValue,
 			},
 			Spec: sopsv1alpha1.SopsProviderSpec{
 				SOPSSelectors: []*api.NamespacedSelector{
@@ -133,12 +131,10 @@ var _ = Describe("Vault SOPS Tests", Label("vault"), func() {
 
 		By("Create Namespaces, which where secrets can be sourced from", func() {
 			ns := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "ns-vault-provider-1",
-					Labels: map[string]string{
-						"e2e-test": suiteLabelValue,
-						"customer": "vault-1",
-					},
+				Name: "ns-vault-provider-1",
+				Labels: map[string]string{
+					"e2e-test": suiteLabelValue,
+					"customer": "vault-1",
 				},
 			}
 

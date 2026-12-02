@@ -27,16 +27,16 @@ func TestRecordConditionMetricLabelCardinality(t *testing.T) {
 
 	require.NotPanics(t, func() {
 		recorder.RecordProviderCondition(&sopsv1alpha1.SopsProvider{
-			ObjectMeta: metav1.ObjectMeta{Name: "provider"},
-			Status:     sopsv1alpha1.SopsProviderStatus{Conditions: ready.DeepCopy()},
+			Name:   "provider",
+			Status: sopsv1alpha1.SopsProviderStatus{Conditions: ready.DeepCopy()},
 		})
 		recorder.RecordSecretCondition(&sopsv1alpha1.SopsSecret{
-			ObjectMeta: metav1.ObjectMeta{Name: "secret", Namespace: "tenant"},
-			Status:     sopsv1alpha1.SopsSecretStatus{Conditions: ready.DeepCopy()},
+			Name: "secret", Namespace: "tenant",
+			Status: sopsv1alpha1.SopsSecretStatus{Conditions: ready.DeepCopy()},
 		})
 		recorder.RecordGlobalSecretCondition(&sopsv1alpha1.GlobalSopsSecret{
-			ObjectMeta: metav1.ObjectMeta{Name: "global-secret"},
-			Status:     sopsv1alpha1.SopsSecretStatus{Conditions: ready.DeepCopy()},
+			Name:   "global-secret",
+			Status: sopsv1alpha1.SopsSecretStatus{Conditions: ready.DeepCopy()},
 		})
 	})
 
@@ -61,13 +61,13 @@ func TestDeleteConditionMetricLabelCardinality(t *testing.T) {
 	recorder := NewRecorder()
 	require.NotPanics(t, func() {
 		recorder.DeleteProviderCondition(&sopsv1alpha1.SopsProvider{
-			ObjectMeta: metav1.ObjectMeta{Name: "provider"},
+			Name: "provider",
 		})
 		recorder.DeleteSecretCondition(&sopsv1alpha1.SopsSecret{
-			ObjectMeta: metav1.ObjectMeta{Name: "secret", Namespace: "tenant"},
+			Name: "secret", Namespace: "tenant",
 		})
 		recorder.DeleteGlobalSecretCondition(&sopsv1alpha1.GlobalSopsSecret{
-			ObjectMeta: metav1.ObjectMeta{Name: "global-secret"},
+			Name: "global-secret",
 		})
 	})
 }

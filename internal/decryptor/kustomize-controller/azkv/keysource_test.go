@@ -64,7 +64,7 @@ func TestMasterKey_ToMap(t *testing.T) {
 
 	key := MasterKeyFromURL("https://myvault.vault.azure.net", "key-name", "key-version")
 	key.EncryptedKey = "data"
-	g.Expect(key.ToMap()).To(Equal(map[string]interface{}{
+	g.Expect(key.ToMap()).To(Equal(map[string]any{
 		"vaultUrl":   key.VaultURL,
 		"key":        key.Name,
 		"version":    key.Version,

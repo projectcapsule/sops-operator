@@ -89,11 +89,9 @@ var _ = Describe("Age SOPS Tests", Label("age"), func() {
 
 	It("Age Encryption Tests", func() {
 		provider1 := &sopsv1alpha1.SopsProvider{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "age-provider-1",
-				Labels: map[string]string{
-					"e2e-test": suiteLabelValue,
-				},
+			Name: "age-provider-1",
+			Labels: map[string]string{
+				"e2e-test": suiteLabelValue,
 			},
 			Spec: sopsv1alpha1.SopsProviderSpec{
 				SOPSSelectors: []*api.NamespacedSelector{
@@ -131,11 +129,9 @@ var _ = Describe("Age SOPS Tests", Label("age"), func() {
 		}
 
 		provider2 := &sopsv1alpha1.SopsProvider{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "age-provider-2",
-				Labels: map[string]string{
-					"e2e-test": suiteLabelValue,
-				},
+			Name: "age-provider-2",
+			Labels: map[string]string{
+				"e2e-test": suiteLabelValue,
 			},
 			Spec: sopsv1alpha1.SopsProviderSpec{
 				SOPSSelectors: []*api.NamespacedSelector{
@@ -192,12 +188,10 @@ var _ = Describe("Age SOPS Tests", Label("age"), func() {
 
 		By("Create Namespaces, which where secrets can be sourced from", func() {
 			ns1 := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "ns-age-provider-1",
-					Labels: map[string]string{
-						"e2e-test": suiteLabelValue,
-						"customer": "age-1",
-					},
+				Name: "ns-age-provider-1",
+				Labels: map[string]string{
+					"e2e-test": suiteLabelValue,
+					"customer": "age-1",
 				},
 			}
 
@@ -205,12 +199,10 @@ var _ = Describe("Age SOPS Tests", Label("age"), func() {
 			Expect(err).Should(Succeed())
 
 			ns2 := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "ns-age-provider-2",
-					Labels: map[string]string{
-						"e2e-test": suiteLabelValue,
-						"customer": "age-2",
-					},
+				Name: "ns-age-provider-2",
+				Labels: map[string]string{
+					"e2e-test": suiteLabelValue,
+					"customer": "age-2",
 				},
 			}
 

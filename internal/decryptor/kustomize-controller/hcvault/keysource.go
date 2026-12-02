@@ -128,7 +128,7 @@ func (key *MasterKey) Decrypt() ([]byte, error) {
 // NeedsRotation returns whether the data key needs to be rotated or not.
 func (key *MasterKey) NeedsRotation() bool {
 	// TODO: manage rewrapping https://www.vaultproject.io/api/secret/transit/index.html#rewrap-data
-	return time.Since(key.CreationDate) > (vaultTTL)
+	return time.Since(key.CreationDate) > vaultTTL
 }
 
 // ToString converts the key to a string representation.
@@ -137,8 +137,8 @@ func (key *MasterKey) ToString() string {
 }
 
 // ToMap converts the MasterKey to a map for serialization purposes.
-func (key MasterKey) ToMap() map[string]interface{} {
-	out := make(map[string]interface{})
+func (key MasterKey) ToMap() map[string]any {
+	out := make(map[string]any)
 	out["vault_address"] = key.VaultAddress
 	out["key_name"] = key.KeyName
 	out["engine_path"] = key.EnginePath
@@ -159,10 +159,10 @@ func (key *MasterKey) decryptPath() string {
 }
 
 // encryptPayload returns the payload for an encrypt request of the dataKey.
-func encryptPayload(dataKey []byte) map[string]interface{} {
+func encryptPayload(dataKey []byte) map[string]any {
 	encoded := base64.StdEncoding.EncodeToString(dataKey)
 
-	return map[string]interface{}{
+	return map[string]any{
 		"plaintext": encoded,
 	}
 }
@@ -189,8 +189,8 @@ func encryptedKeyFromSecret(secret *api.Secret) (string, error) {
 
 // decryptPayload returns the payload for a decrypt request of the
 // encryptedKey.
-func decryptPayload(encryptedKey string) map[string]interface{} {
-	return map[string]interface{}{
+func decryptPayload(encryptedKey string) map[string]any {
+	return map[string]any{
 		"ciphertext": encryptedKey,
 	}
 }

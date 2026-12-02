@@ -127,11 +127,9 @@ func TestSopsSecretStatusMutationMaintainsCanonicalOrder(t *testing.T) {
 
 func providerStatusItem(name, namespace string, uid types.UID) *SopsProviderItemStatus {
 	return &SopsProviderItemStatus{
-		Origin: api.Origin{Name: name, Namespace: namespace, UID: uid},
-		Condition: metav1.Condition{
-			Type:   "Ready",
-			Status: metav1.ConditionTrue,
-			Reason: "Loaded",
-		},
+		Name: name, Namespace: namespace, UID: uid,
+		Type:   "Ready",
+		Status: metav1.ConditionTrue,
+		Reason: "Loaded",
 	}
 }

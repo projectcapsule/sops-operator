@@ -15,7 +15,7 @@ import (
 func TestNewNotReadyConditionUsesReadyType(t *testing.T) {
 	t.Parallel()
 
-	obj := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Generation: 3}}
+	obj := &corev1.Secret{Generation: 3}
 	c := meta.NewNotReadyCondition(obj, "something failed")
 
 	require.Equal(t, meta.ReadyCondition, c.Type,
@@ -29,11 +29,10 @@ func TestNewNotReadyConditionUsesReadyType(t *testing.T) {
 func TestNewNotReadySecretStatusConditionUsesReadyType(t *testing.T) {
 	t.Parallel()
 
-	obj := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{
+	obj := &corev1.Secret{
 		Name:       "my-secret",
 		Namespace:  "default",
-		Generation: 5,
-	}}
+		Generation: 5}
 	item := meta.NewNotReadySecretStatusCondition(obj, "decryption failed")
 
 	require.Equal(t, meta.ReadyCondition, item.Condition.Type,
