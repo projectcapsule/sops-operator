@@ -7,6 +7,7 @@
 package hcvault
 
 import (
+	"context"
 	"fmt"
 	logger "log"
 	"os"
@@ -17,7 +18,7 @@ import (
 	"github.com/getsops/sops/v3/hcvault"
 	"github.com/hashicorp/vault/api"
 	. "github.com/onsi/gomega"
-	"github.com/ory/dockertest/v3"
+	"github.com/ory/dockertest/v4"
 )
 
 var (
@@ -39,26 +40,30 @@ var (
 // make use of the various `test*` variables.
 func TestMain(m *testing.M) {
 	// Uses a sensible default on Windows (TCP/HTTP) and Linux/MacOS (socket)
-	pool, err := dockertest.NewPool("")
+	ctx := context.Background()
+	pool, err := dockertest.NewPool(ctx, "")
 	if err != nil {
 		logger.Fatalf("could not connect to docker: %s", err)
 	}
 
 	// Pull the image, create a container based on it, and run it
-	resource, err := pool.Run("vault", testVaultVersion, []string{"VAULT_DEV_ROOT_TOKEN_ID=" + testVaultToken})
+	resource, err := pool.Run(ctx, "vault",
+		dockertest.WithTag(testVaultVersion),
+		dockertest.WithEnv([]string{"VAULT_DEV_ROOT_TOKEN_ID=" + testVaultToken}),
+	)
 	if err != nil {
 		logger.Fatalf("could not start resource: %s", err)
 	}
 
 	purgeResource := func() {
-		if err := pool.Purge(resource); err != nil {
+		if err := pool.Close(ctx); err != nil {
 			logger.Printf("could not purge resource: %s", err)
 		}
 	}
 
 	testVaultAddress = fmt.Sprintf("http://127.0.0.1:%v", resource.GetPort("8200/tcp"))
 	// Wait until Vault is ready to serve requests
-	if err := pool.Retry(func() error {
+	if err := pool.Retry(ctx, 0, func() error {
 		cfg := api.DefaultConfig()
 		cfg.Address = testVaultAddress
 		cli, err := api.NewClient(cfg)
@@ -90,7 +95,7 @@ func TestMain(m *testing.M) {
 	}
 
 	// This can't be deferred, as os.Exit simpy does not care
-	if err := pool.Purge(resource); err != nil {
+	if err := pool.Close(ctx); err != nil {
 		logger.Fatalf("could not purge resource: %s", err)
 	}
 
