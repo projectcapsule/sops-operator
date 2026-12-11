@@ -121,3 +121,32 @@ Run `task e2e` for a disposable cluster with automatic cleanup. The standalone
 `e2e:build`, `e2e:exec`, and `e2e:destroy` tasks support a longer lived development
 cluster. Set `KIND_CLUSTER` to select its name. The OpenBao tests need
 `openbao.openbao.svc.cluster.local` to resolve to `127.0.0.1` on the host.
+
+## Release images and provenance
+
+Tag releases call the pinned `release-ko.yml` and `release-helm.yml` workflows in
+[the central actions repository](https://github.com/projectcapsule/github-actions).
+Build jobs have no publishing credentials or signing permission. A separate
+publisher validates, publishes, signs, and attests their immutable artifacts.
+
+To exercise the image export used by release builds without publishing:
+
+```shell
+task image:export COMPONENT=controller VERSION=1.2.3
+task image:export COMPONENT=checker VERSION=1.2.3
+```
+
+Use a fresh `EXPORT_DIR` for each invocation; the defaults are
+`dist/images/controller` and `dist/images/checker`. The output contains an OCI
+layout in `image/` and native ko SPDX documents in `sbom/`. The controller export
+requires Docker to build its GnuPG-enabled base. That base is served through a
+temporary loopback registry during the build and is not published separately.
+The checker export does not require Docker. The export installs pinned ko and
+crane binaries under `bin/release/` using Go, so the central build does not need
+the full Devbox environment. PR image checks exercise the same exports.
+
+See [release artifact verification](https://github.com/projectcapsule/sops-operator/blob/main/SECURITY.md)
+for the required builder and source checks, image/chart signatures, native SBOMs,
+and GoReleaser signature bundles. The isolated image/chart builders implement the
+controls for SLSA Build Level 3; validate a GitHub-hosted release and its consumer
+policy before claiming that level for released artifacts.

@@ -89,6 +89,7 @@ tasks:
     desc: Validate GitHub Actions and inline shell scripts.
     cmds:
       - actionlint -pyflakes=''
+      - shellcheck hack/export-image.sh
 
   lint:zizmor:
     desc: Security-lint GitHub Actions workflows and actions with zizmor.
@@ -175,6 +176,33 @@ tasks:
       - task: generate
       - task: manifests
       - go run ./cmd/controller {{.CLI_ARGS}}
+
+  tools:image-export:
+    internal: true
+    desc: Install pinned tools for the isolated release build.
+    status:
+      - test -x "{{.ROOT_DIR}}/bin/release/ko" -a -x "{{.ROOT_DIR}}/bin/release/crane"
+    env:
+      GOBIN: '{{.ROOT_DIR}}/bin/release'
+    cmds:
+      - go install github.com/google/ko@v0.19.1
+      - go install github.com/google/go-containerregistry/cmd/crane@v0.22.1
+
+  image:export:
+    desc: Export one multi-platform release image and native SBOMs without publishing.
+    deps: [tools:image-export]
+    requires:
+      vars:
+        - {name: COMPONENT, enum: [controller, checker]}
+    env:
+      COMPONENT: '{{.COMPONENT}}'
+      EXPORT_DIR: '{{.EXPORT_DIR | default (printf "%s/dist/images/%s" .ROOT_DIR .COMPONENT)}}'
+      KO_DOCKER_REPO: '{{.KO_DOCKER_REPO | default (printf "%s/%s" .REGISTRY (ternary .REPOSITORY .CHECKER_REPOSITORY (eq .COMPONENT "controller")))}}'
+      KO_TAGS: '{{.KO_TAGS | default .VERSION}}'
+      PLATFORMS: '{{.PLATFORMS}}'
+      RELEASE_TOOLS_DIR: '{{.ROOT_DIR}}/bin/release'
+    cmds:
+      - bash hack/export-image.sh
 
   image:base:
     desc: Build the local GnuPG-enabled base image required by the controller.

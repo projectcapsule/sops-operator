@@ -11,6 +11,8 @@ on:
       - 'internal/**'
       - 'e2e/**'
       - '.ko.yaml'
+      - 'Dockerfile.base'
+      - 'hack/export-image.sh'
       - 'go.*'
       - 'cmd/**'
       - 'Taskfile.yml'
@@ -31,13 +33,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: Setup QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      - name: Setup Docker Buildx
-        id: buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: ko build
-        run: devbox run -- task image:build VERSION=${{ github.sha }}
+      - name: Export release images without publishing
+        env:
+          VERSION: ${{ github.sha }}
+        run: |
+          for component in controller checker; do
+            COMPONENT="$component" devbox run -- task image:export
+          done
       - name: Trivy Scan Image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
