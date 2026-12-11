@@ -8,85 +8,25 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  publish-images:
-    runs-on: ubuntu-26.04
+  release:
+    name: Release ${{ matrix.component }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: controller
+            image: sops-operator
+          - component: checker
+            image: sops-checker
     permissions:
       contents: read
       packages: write
       id-token: write
-    outputs:
-      controller-digest: ${{ steps.images.outputs.controller-digest }}
-      checker-digest: ${{ steps.images.outputs.checker-digest }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: "Extract Version"
-        id: extract_version
-        run: |
-          GIT_TAG=${GITHUB_REF##*/}
-          VERSION=${GIT_TAG##v}
-          echo "Extracted version: $VERSION"
-          printf 'version=%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
-      - name: Install Cosign
-        uses: sigstore/cosign-installer@faadad0cce49287aee09b3a48701e75088a2c6ad # v4.0.0
-
-      - name: Setup QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      - name: Setup Docker Buildx
-        id: buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Authenticate registry
-        env:
-          REGISTRY_USERNAME: ${{ github.actor }}
-          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          devbox run -- task registry:login
-          printf '%s' "$REGISTRY_PASSWORD" | docker login ghcr.io --username "$REGISTRY_USERNAME" --password-stdin
-      - name: Publish controller and checker
-        id: images
-        env:
-          VERSION: ${{ steps.extract_version.outputs.version }}
-          REPOSITORY: ${{ github.repository_owner }}/sops-operator
-          CHECKER_REPOSITORY: ${{ github.repository_owner }}/sops-checker
-        run: |
-          for component in controller checker; do
-            ref=$(devbox run -- task "image:push:$component")
-            if [[ ! "$ref" =~ ^[^[:space:]@]+@sha256:[a-f0-9]{64}$ ]]; then
-              echo 'Expected one immutable published image reference' >&2
-              exit 1
-            fi
-            printf '%s-ref=%s\n%s-digest=%s\n' "$component" "$ref" "$component" "${ref##*@}" >> "$GITHUB_OUTPUT"
-            IMAGE_REF="$ref" devbox run -- task image:sign
-          done
-
-  generate-controller-provenance:
-    needs: publish-images
-    permissions:
-      id-token: write   # To sign the provenance.
-      packages: write   # To upload assets to release.
-      actions: read     # To read the workflow path.
-    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@v2.1.0 # zizmor: ignore[unpinned-uses] SLSA verification requires a full version tag.
+      attestations: write
+    uses: projectcapsule/github-actions/.github/workflows/release-ko.yml@2a5f894a52c7a3c82f19645d6b4b767e42cd572c
     with:
-      image: ghcr.io/${{ github.repository_owner }}/sops-operator
-      digest: "${{ needs.publish-images.outputs.controller-digest }}"
-      registry-username: ${{ github.actor }}
-    secrets:
-      registry-password: ${{ secrets.GITHUB_TOKEN }}
-
-  generate-checker-provenance:
-    needs: publish-images
-    permissions:
-      id-token: write   # To sign the provenance.
-      packages: write   # To upload assets to release.
-      actions: read     # To read the workflow path.
-    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@v2.1.0 # zizmor: ignore[unpinned-uses] SLSA verification requires a full version tag.
-    with:
-      image: ghcr.io/${{ github.repository_owner }}/sops-checker
-      digest: "${{ needs.publish-images.outputs.checker-digest }}"
-      registry-username: ${{ github.actor }}
-    secrets:
-      registry-password: ${{ secrets.GITHUB_TOKEN }}
+      component: ${{ matrix.component }}
+      image: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+      taskfile-target: image:export
+      platforms: linux/amd64,linux/arm64
+      sign-image: true

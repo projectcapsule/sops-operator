@@ -55,7 +55,7 @@ jobs:
         run: devbox run -- task test
       - name: Check secret
         id: checksecret
-        uses: ./.github/actions/exists
+        uses: projectcapsule/github-actions/exists@2a5f894a52c7a3c82f19645d6b4b767e42cd572c
         with:
           value: ${{ secrets.CODECOV_TOKEN }}
       - name: Upload Report to Codecov
@@ -63,7 +63,7 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          slug: peak-scale/sops-operator
+          slug: ${{ github.repository }}
           files: ./coverage.out
           fail_ci_if_error: true
           verbose: true
