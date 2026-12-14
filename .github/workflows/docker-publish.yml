@@ -23,10 +23,11 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    uses: projectcapsule/github-actions/.github/workflows/release-ko.yml@2a5f894a52c7a3c82f19645d6b4b767e42cd572c
+    uses: projectcapsule/github-actions/.github/workflows/release-ko.yml@CENTRAL_KO_COMMIT
     with:
       component: ${{ matrix.component }}
       image: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
       taskfile-target: image:export
       platforms: linux/amd64,linux/arm64
       sign-image: true
+      base-image-dockerfile: ${{ matrix.component == 'controller' && 'Dockerfile.base' || '' }}

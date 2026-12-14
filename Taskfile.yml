@@ -89,7 +89,6 @@ tasks:
     desc: Validate GitHub Actions and inline shell scripts.
     cmds:
       - actionlint -pyflakes=''
-      - shellcheck hack/export-image.sh
 
   lint:zizmor:
     desc: Security-lint GitHub Actions workflows and actions with zizmor.
@@ -179,14 +178,13 @@ tasks:
 
   tools:image-export:
     internal: true
-    desc: Install pinned tools for the isolated release build.
+    desc: Install pinned ko for the isolated release build.
     status:
-      - test -x "{{.ROOT_DIR}}/bin/release/ko" -a -x "{{.ROOT_DIR}}/bin/release/crane"
+      - test -x "{{.ROOT_DIR}}/bin/release/ko"
     env:
       GOBIN: '{{.ROOT_DIR}}/bin/release'
     cmds:
       - go install github.com/google/ko@v0.19.1
-      - go install github.com/google/go-containerregistry/cmd/crane@v0.22.1
 
   image:export:
     desc: Export one multi-platform release image and native SBOMs without publishing.
@@ -200,9 +198,21 @@ tasks:
       KO_DOCKER_REPO: '{{.KO_DOCKER_REPO | default (printf "%s/%s" .REGISTRY (ternary .REPOSITORY .CHECKER_REPOSITORY (eq .COMPONENT "controller")))}}'
       KO_TAGS: '{{.KO_TAGS | default .VERSION}}'
       PLATFORMS: '{{.PLATFORMS}}'
-      RELEASE_TOOLS_DIR: '{{.ROOT_DIR}}/bin/release'
     cmds:
-      - bash hack/export-image.sh
+      - |
+        if [[ "$COMPONENT" == controller ]]; then
+          : "${KO_DEFAULTBASEIMAGE:?Set a GnuPG-enabled base image; the centralized workflow prepares it from Dockerfile.base}"
+        fi
+        if [[ -e "$EXPORT_DIR/image" || -e "$EXPORT_DIR/sbom" ]]; then
+          echo 'Use a fresh EXPORT_DIR for each image export.' >&2
+          exit 1
+        fi
+        mkdir -p .task "$EXPORT_DIR/sbom"
+        staging=".task/ko-export-$COMPONENT"
+        mkdir "$staging"
+        trap 'rm -rf -- "$staging"' EXIT
+        "{{.ROOT_DIR}}/bin/release/ko" build "./cmd/$COMPONENT/" --bare --tags="$KO_TAGS" --push=false --platform="$PLATFORMS" --oci-layout-path="$staging/image" --sbom-dir="$EXPORT_DIR/sbom"
+        mv -- "$staging/image" "$EXPORT_DIR/image"
 
   image:base:
     desc: Build the local GnuPG-enabled base image required by the controller.

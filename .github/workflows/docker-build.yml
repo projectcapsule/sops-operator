@@ -12,7 +12,6 @@ on:
       - 'e2e/**'
       - '.ko.yaml'
       - 'Dockerfile.base'
-      - 'hack/export-image.sh'
       - 'go.*'
       - 'cmd/**'
       - 'Taskfile.yml'
@@ -22,6 +21,24 @@ on:
 
 jobs:
   build-images:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: controller
+            image: sops-operator
+          - component: checker
+            image: sops-checker
+    permissions:
+      contents: read
+    uses: projectcapsule/github-actions/.github/workflows/build-ko.yml@CENTRAL_KO_COMMIT
+    with:
+      component: ${{ matrix.component }}
+      image: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+      taskfile-target: image:export
+      platforms: linux/amd64,linux/arm64
+      base-image-dockerfile: ${{ matrix.component == 'controller' && 'Dockerfile.base' || '' }}
+  scan:
     runs-on: ubuntu-26.04
     permissions:
       security-events: write
@@ -32,14 +49,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Export release images without publishing
-        env:
-          VERSION: ${{ github.sha }}
-        run: |
-          for component in controller checker; do
-            COMPONENT="$component" devbox run -- task image:export
-          done
       - name: Trivy Scan Image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

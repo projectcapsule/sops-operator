@@ -129,21 +129,23 @@ Tag releases call the pinned `release-ko.yml` and `release-helm.yml` workflows i
 Build jobs have no publishing credentials or signing permission. A separate
 publisher validates, publishes, signs, and attests their immutable artifacts.
 
-To exercise the image export used by release builds without publishing:
+PR image checks call the same central `build-ko.yml` workflow that releases use.
+The controller supplies `base-image-dockerfile: Dockerfile.base`; the workflow
+prepares its GnuPG-enabled base using Docker actions and a temporary registry
+service, then provides `KO_DEFAULTBASEIMAGE` to the export Task. The checker uses
+ko's default base. No repository-specific export script is needed.
+
+For local controller builds, use `task image:build:controller`. To export the
+checker without publishing:
 
 ```shell
-task image:export COMPONENT=controller VERSION=1.2.3
 task image:export COMPONENT=checker VERSION=1.2.3
 ```
 
-Use a fresh `EXPORT_DIR` for each invocation; the defaults are
-`dist/images/controller` and `dist/images/checker`. The output contains an OCI
-layout in `image/` and native ko SPDX documents in `sbom/`. The controller export
-requires Docker to build its GnuPG-enabled base. That base is served through a
-temporary loopback registry during the build and is not published separately.
-The checker export does not require Docker. The export installs pinned ko and
-crane binaries under `bin/release/` using Go, so the central build does not need
-the full Devbox environment. PR image checks exercise the same exports.
+Use a fresh `EXPORT_DIR`; its default is `dist/images/checker`. The output contains
+an OCI layout in `image/` and native ko SPDX documents in `sbom/`. The controller
+export uses the same Task with a GnuPG-enabled `KO_DEFAULTBASEIMAGE`. The Task
+installs only pinned ko under `bin/release/`; it does not manage Docker or a registry.
 
 See [release artifact verification](https://github.com/projectcapsule/sops-operator/blob/main/SECURITY.md)
 for the required builder and source checks, image/chart signatures, native SBOMs,
