@@ -176,6 +176,44 @@ tasks:
       - task: manifests
       - go run ./cmd/controller {{.CLI_ARGS}}
 
+  tools:image-export:
+    internal: true
+    desc: Install pinned ko for the isolated release build.
+    status:
+      - test -x "{{.ROOT_DIR}}/bin/release/ko"
+    env:
+      GOBIN: '{{.ROOT_DIR}}/bin/release'
+    cmds:
+      - go install github.com/google/ko@v0.19.1
+
+  image:export:
+    desc: Export one multi-platform release image and native SBOMs without publishing.
+    deps: [tools:image-export]
+    requires:
+      vars:
+        - {name: COMPONENT, enum: [controller, checker]}
+    env:
+      COMPONENT: '{{.COMPONENT}}'
+      EXPORT_DIR: '{{.EXPORT_DIR | default (printf "%s/dist/images/%s" .ROOT_DIR .COMPONENT)}}'
+      KO_DOCKER_REPO: '{{.KO_DOCKER_REPO | default (printf "%s/%s" .REGISTRY (ternary .REPOSITORY .CHECKER_REPOSITORY (eq .COMPONENT "controller")))}}'
+      KO_TAGS: '{{.KO_TAGS | default .VERSION}}'
+      PLATFORMS: '{{.PLATFORMS}}'
+    cmds:
+      - |
+        if [[ "$COMPONENT" == controller ]]; then
+          : "${KO_DEFAULTBASEIMAGE:?Set a GnuPG-enabled base image; the centralized workflow prepares it from Dockerfile.base}"
+        fi
+        if [[ -e "$EXPORT_DIR/image" || -e "$EXPORT_DIR/sbom" ]]; then
+          echo 'Use a fresh EXPORT_DIR for each image export.' >&2
+          exit 1
+        fi
+        mkdir -p .task "$EXPORT_DIR/sbom"
+        staging=".task/ko-export-$COMPONENT"
+        mkdir "$staging"
+        trap 'rm -rf -- "$staging"' EXIT
+        "{{.ROOT_DIR}}/bin/release/ko" build "./cmd/$COMPONENT/" --bare --tags="$KO_TAGS" --push=false --platform="$PLATFORMS" --oci-layout-path="$staging/image" --sbom-dir="$EXPORT_DIR/sbom"
+        mv -- "$staging/image" "$EXPORT_DIR/image"
+
   image:base:
     desc: Build the local GnuPG-enabled base image required by the controller.
     aliases: [build-base-image]

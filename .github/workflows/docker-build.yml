@@ -11,6 +11,7 @@ on:
       - 'internal/**'
       - 'e2e/**'
       - '.ko.yaml'
+      - 'Dockerfile.base'
       - 'go.*'
       - 'cmd/**'
       - 'Taskfile.yml'
@@ -20,6 +21,24 @@ on:
 
 jobs:
   build-images:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: controller
+            image: sops-operator
+          - component: checker
+            image: sops-checker
+    permissions:
+      contents: read
+    uses: projectcapsule/github-actions/.github/workflows/build-ko.yml@d7a980ef6b7ac1d844eb840b611f80bc3fbefc7a
+    with:
+      component: ${{ matrix.component }}
+      image: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+      taskfile-target: image:export
+      platforms: linux/amd64,linux/arm64
+      base-image-dockerfile: ${{ matrix.component == 'controller' && 'Dockerfile.base' || '' }}
+  scan:
     runs-on: ubuntu-26.04
     permissions:
       security-events: write
@@ -30,14 +49,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Setup QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      - name: Setup Docker Buildx
-        id: buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: ko build
-        run: devbox run -- task image:build VERSION=${{ github.sha }}
       - name: Trivy Scan Image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

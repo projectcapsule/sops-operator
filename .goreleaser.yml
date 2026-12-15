@@ -1,7 +1,6 @@
 version: 2
 project_name: sops-operator
 env:
-  - COSIGN_EXPERIMENTAL=true
   - GO111MODULE=on
 before:
   hooks:
@@ -50,21 +49,23 @@ builds:
 
 archives:
   - id: controller
-    builds: [controller]
+    ids: [controller]
     name_template: >-
       {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
   - id: checker
-    builds: [checker]
+    ids: [checker]
     name_template: >-
       sops-checker_{{ .Version }}_{{ .Os }}_{{ .Arch }}
 
 release:
   footer: |
-    **Full Changelog**: https://github.com/peak-scale/{{ .ProjectName }}/compare/{{ .PreviousTag }}...{{ .Tag }}
+    **Full Changelog**: https://github.com/projectcapsule/{{ .ProjectName }}/compare/{{ .PreviousTag }}...{{ .Tag }}
 
     **Docker Images**
-    - `ghcr.io/peak-scale/{{ .ProjectName }}:{{ .Tag }}`
-    - `ghcr.io/peak-scale/{{ .ProjectName }}:latest`
+    - `ghcr.io/projectcapsule/{{ .ProjectName }}:{{ .Version }}`
+    - `ghcr.io/projectcapsule/{{ .ProjectName }}:latest`
+    - `ghcr.io/projectcapsule/sops-checker:{{ .Version }}`
+    - `ghcr.io/projectcapsule/sops-checker:latest`
 
     **Helm Chart**
     View this release on [Artifact Hub](https://artifacthub.io/packages/helm/sops-operator/sops-operator)
@@ -117,9 +118,10 @@ sboms:
   - artifacts: archive
 signs:
 - cmd: cosign
+  signature: "${artifact}.sigstore.json"
   args:
   - "sign-blob"
-  - "--output-signature=${signature}"
+  - "--bundle=${signature}"
   - "${artifact}"
   - "--yes"
   artifacts: all
