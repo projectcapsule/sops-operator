@@ -31,7 +31,7 @@ jobs:
             image: sops-checker
     permissions:
       contents: read
-    uses: projectcapsule/github-actions/.github/workflows/build-ko.yml@CENTRAL_KO_COMMIT
+    uses: projectcapsule/github-actions/.github/workflows/build-ko.yml@d7a980ef6b7ac1d844eb840b611f80bc3fbefc7a
     with:
       component: ${{ matrix.component }}
       image: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}

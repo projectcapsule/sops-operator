@@ -14,7 +14,7 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    uses: projectcapsule/github-actions/.github/workflows/release-helm.yml@2a5f894a52c7a3c82f19645d6b4b767e42cd572c
+    uses: projectcapsule/github-actions/.github/workflows/release-helm.yml@d7a980ef6b7ac1d844eb840b611f80bc3fbefc7a
     with:
       chart-name: sops-operator
       chart-path: charts/sops-operator
