@@ -462,6 +462,14 @@
             "description": "Set the resource requests/limits",
             "type": "object"
         },
+        "revisionHistoryLimit": {
+            "description": "Number of old ReplicaSets to retain for rollbacks. If unset, the Kubernetes default (10) is used.",
+            "type": [
+                "integer",
+                "null"
+            ],
+            "minimum": 0
+        },
         "securityContext": {
             "description": "Set the securityContext for the container",
             "type": "object",
