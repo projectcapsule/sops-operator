@@ -18,7 +18,7 @@
 
 ![SOPS](https://avatars.githubusercontent.com/u/129185620?s=48&v=4)
 
-We have always loved how [Flux handles Secrets with SOPS](https://fluxcd.io/flux/guides/mozilla-sops/), it's such a seamless experience. However we have noticed, that it's kind of hard to actually distribute keys to users in a kubernetes native way. That's why we built this operator. It introduces [Providers](docs/content/docs/guides/usage.md#sopsprovider-custom-resource), which essentially match Kubernetes resources which represent Keys or access to KMS stores. On the Provides you also declare, which [Secrets](docs/content/docs/guides/usage.md#sopssecret-custom-resource) you want to encrypt with that provider. **Currently only works with PGP and AGE for n-secrets** That leaves open that, N-providers can load private keys for one Secret, in complex scenarios. Also we want to provide a general solution to decrypting secrets, not a solution which is dependent on a gitops engine.
+We have always loved how [Flux handles Secrets with SOPS](https://fluxcd.io/flux/guides/mozilla-sops/), it's such a seamless experience. However we have noticed, that it's kind of hard to actually distribute keys to users in a kubernetes native way. That's why we built this operator. It introduces [Providers](docs/content/docs/guides/usage.md#sopsprovider-custom-resource), which select decryption keys or access to KMS stores and the [Secrets](docs/content/docs/guides/usage.md#sopssecret-custom-resource) allowed to use them. Providers support age, PGP, AWS KMS, Azure Key Vault, GCP Cloud KMS, and Vault/OpenBao transit. Cloud and Vault providers can use per-tenant ServiceAccounts through [workload identity](docs/content/docs/guides/workload-identity.md). Multiple providers can supply keys for one encrypted resource, including SOPS key groups. The operator works independently of your GitOps engine.
 
 
 ## Concept
@@ -30,6 +30,10 @@ With this option an Kubernetes users may manage their own keys and [`SopsSecrets
 ![Sops Operator](./docs/assets/sops-operator.drawio.png)
 
 ## Documentation
+
+For AWS, Azure, GCP, or Vault/OpenBao access using per-provider Kubernetes
+ServiceAccounts and short-lived tokens, see
+[Tenant workload identities](docs/content/docs/guides/workload-identity.md).
 
 Read the [documentation](https://peak-scale.github.io/sops-operator/) for installation,
 usage, monitoring, and the API reference. The source is in [docs/content/docs](docs/content/docs/).

@@ -20,6 +20,10 @@ Only one key pair is needed, so only create the key pair that you prefer to use.
 
 ## SopsProvider Custom Resource
 
+For per-tenant cloud or Vault authentication without stored credentials, see
+[Tenant workload identities](../workload-identity/). Existing Secret-based key
+providers described below remain supported.
+
 The `SopsProvider` Custom Resource is essentially a connector that determines which private key can decrypt which `SopsSecrets`. In the following example, a `SopsProvider` is shown with a selector for how a private key is matched, and which `SopsSecrets` these private keys can decrypt. So a provider is basically a matcher: Where is the key which can decrypt which `SopsSecrets`, which is based on `namespaceSelectors` and `matchLabels`. When used in combination with Capsule, it is very likely to select a tenant as namespaceSelector.
 
 ```yaml
@@ -41,6 +45,10 @@ spec:
 It is also possible to not add a specific selector for the `keys` and `SopsSecrets`. In that case, it doesn't matter where the resources are located and which labels they have (apart from the required label that a private key must have: `sops.addons.projectcapsule.dev: "true"`):
 
 ```yaml
+apiVersion: addons.projectcapsule.dev/v1alpha1
+kind: SopsProvider
+metadata:
+  name: all-namespaces-provider
 spec:
   keys:
   - matchLabels: {}

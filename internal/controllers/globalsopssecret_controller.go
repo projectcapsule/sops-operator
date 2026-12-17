@@ -155,10 +155,6 @@ func (r *GlobalSopsSecretReconciler) Reconcile(ctx context.Context, req ctrl.Req
 	}()
 
 	if reconcileErr != nil {
-		if _, ok := errors.AsType[*errs.SecretReconciliationError](reconcileErr); !ok {
-			return ctrl.Result{}, nil
-		}
-
 		return ctrl.Result{RequeueAfter: r.Config.FailedSecretsInterval.Duration}, nil
 	}
 
@@ -183,11 +179,11 @@ func (r *GlobalSopsSecretReconciler) reconcile(
 
 	if err != nil {
 		// Handle Cleanup
-		return cleanupSecrets(
+		return errors.Join(err, cleanupSecrets(
 			ctx,
 			r.Client,
 			&secret.Status,
-		)
+		))
 	}
 
 	// Iterate over Secrets

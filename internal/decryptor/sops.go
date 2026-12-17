@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -106,8 +107,17 @@ type SOPSDecryptor struct {
 
 	// keyServices are the SOPS keyservice.KeyServiceClient's available to the
 	// decryptor.
-	keyServices      []keyservice.KeyServiceClient
-	localServiceOnce sync.Once
+	keyServices        []keyservice.KeyServiceClient
+	localServiceOnce   sync.Once
+	identityServices   []keyservice.KeyServiceClient
+	identityOnly       bool
+	identityHTTPClient *http.Client
+}
+
+// UseWorkloadIdentitiesOnly disables all legacy and ambient credential paths.
+// Call before adding identities and before the first decryption.
+func (d *SOPSDecryptor) UseWorkloadIdentitiesOnly() {
+	d.identityOnly = true
 }
 
 // NewDecryptor creates a new Decryptor for the given kustomization.
@@ -370,6 +380,10 @@ func (d *SOPSDecryptor) keyServiceServer() []keyservice.KeyServiceClient {
 // serve decryption requests for the current set of Decryptor
 // credentials.
 func (d *SOPSDecryptor) loadKeyServiceServers() {
+	d.keyServices = append([]keyservice.KeyServiceClient(nil), d.identityServices...)
+	if d.identityOnly {
+		return
+	}
 	serverOpts := []intkeyservice.ServerOption{
 		intkeyservice.WithGnuPGHome(d.gnuPGHome),
 		intkeyservice.WithVaultToken(d.vaultToken),
@@ -382,7 +396,7 @@ func (d *SOPSDecryptor) loadKeyServiceServers() {
 
 	serverOpts = append(serverOpts, intkeyservice.WithAWSKeys{CredsProvider: d.awsCredsProvider})
 	server := intkeyservice.NewServer(serverOpts...)
-	d.keyServices = append(make([]keyservice.KeyServiceClient, 0), keyservice.NewCustomLocalClient(server))
+	d.keyServices = append(d.keyServices, keyservice.NewCustomLocalClient(server))
 }
 
 func sopsUserErr(msg string, err error) error {

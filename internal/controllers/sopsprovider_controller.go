@@ -134,6 +134,13 @@ func (r *SopsProviderReconciler) reconcile(
 	log logr.Logger,
 	provider *sopsv1alpha1.SopsProvider,
 ) (err error) {
+	if provider.Spec.WorkloadIdentity != nil {
+		provider.Status.Providers = nil
+		provider.Status.Normalize()
+		// Authentication is performed only when a selected secret is decrypted.
+		return decryptor.ValidateWorkloadIdentity(&provider.Spec)
+	}
+
 	labelSelector := &metav1.LabelSelector{
 		MatchExpressions: []metav1.LabelSelectorRequirement{
 			{
@@ -197,11 +204,11 @@ func (r *SopsProviderReconciler) reconcile(
 
 	// Initialize Temporary Decryptor
 	decryptor, cleanup, decerr := decryptor.NewSOPSTempDecryptor()
-	defer cleanup()
-
 	if decerr != nil {
 		return decerr
 	}
+
+	defer cleanup()
 
 	// Update Each Secret
 	failed := false
@@ -258,6 +265,9 @@ func (r *SopsProviderReconciler) updateStatus(
 			readyCondition.Reason = capmeta.FailedReason
 		} else {
 			readyCondition.Message = "Secrets Decrypted"
+			if instance.Spec.WorkloadIdentity != nil {
+				readyCondition.Message = "Workload identity configured"
+			}
 		}
 
 		latest.Status.Conditions.UpdateConditionByType(readyCondition)

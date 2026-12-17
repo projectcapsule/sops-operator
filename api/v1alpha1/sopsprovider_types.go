@@ -9,13 +9,19 @@ import (
 )
 
 // SopsProviderSpec defines the desired state of SopsProvider.
+// +kubebuilder:validation:XValidation:rule="!has(self.workloadIdentity) || !has(self.keys) || size(self.keys) == 0",message="keys and workloadIdentity are mutually exclusive"
 type SopsProviderSpec struct {
 	// Selector Referencing which Secrets can be encrypted by this provider
 	// This selects effective SOPS Secrets
 	SOPSSelectors []*api.NamespacedSelector `json:"sops"`
 	// Select namespaces or secrets where decryption information for this
 	// provider can be sourced from
-	ProviderSecrets []*api.NamespacedSelector `json:"keys"`
+	// +optional
+	ProviderSecrets []*api.NamespacedSelector `json:"keys,omitempty"`
+	// WorkloadIdentity authenticates with short-lived ServiceAccount tokens instead
+	// of stored credentials. Only this provider's selected resources can use it.
+	// +optional
+	WorkloadIdentity *WorkloadIdentity `json:"workloadIdentity,omitempty"`
 }
 
 // +kubebuilder:object:root=true

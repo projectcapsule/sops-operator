@@ -31,6 +31,12 @@ func TestSopsProviderStatusPredicate(t *testing.T) {
 		"unchanged": {
 			changed: false,
 		},
+		"provider configuration changed": {
+			mutate: func(provider *sopsv1alpha1.SopsProvider) {
+				provider.Generation++
+			},
+			changed: true,
+		},
 		"timestamps messages and reasons are ignored": {
 			mutate: func(provider *sopsv1alpha1.SopsProvider) {
 				provider.Status.Providers[0].LastTransitionTime = metav1.NewTime(time.Now().Add(time.Hour))

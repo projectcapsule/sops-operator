@@ -1586,6 +1586,8 @@ SopsProvider is the Schema for the sopsproviders API.
         <td>object</td>
         <td>
           SopsProviderSpec defines the desired state of SopsProvider.<br/>
+          <br/>
+            <i>Validations</i>:<li>!has(self.workloadIdentity) || !has(self.keys) || size(self.keys) == 0: keys and workloadIdentity are mutually exclusive</li>
         </td>
         <td>true</td>
       </tr><tr>
@@ -1616,14 +1618,6 @@ SopsProviderSpec defines the desired state of SopsProvider.
         </tr>
     </thead>
     <tbody><tr>
-        <td><b><a href="#sopsproviderspeckeysindex">keys</a></b></td>
-        <td>[]object</td>
-        <td>
-          Select namespaces or secrets where decryption information for this
-provider can be sourced from<br/>
-        </td>
-        <td>true</td>
-      </tr><tr>
         <td><b><a href="#sopsproviderspecsopsindex">sops</a></b></td>
         <td>[]object</td>
         <td>
@@ -1631,6 +1625,195 @@ provider can be sourced from<br/>
 This selects effective SOPS Secrets<br/>
         </td>
         <td>true</td>
+      </tr><tr>
+        <td><b><a href="#sopsproviderspeckeysindex">keys</a></b></td>
+        <td>[]object</td>
+        <td>
+          Select namespaces or secrets where decryption information for this
+provider can be sourced from<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#sopsproviderspecworkloadidentity">workloadIdentity</a></b></td>
+        <td>object</td>
+        <td>
+          WorkloadIdentity authenticates with short-lived ServiceAccount tokens instead
+of stored credentials. Only this provider's selected resources can use it.<br/>
+          <br/>
+            <i>Validations</i>:<li>(has(self.aws) ? 1 : 0) + (has(self.azure) ? 1 : 0) + (has(self.gcp) ? 1 : 0) + (has(self.vault) ? 1 : 0) == 1: exactly one of aws, azure, gcp or vault is required</li>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### SopsProvider.spec.sops[index]
+<sup><sup>[↩ Parent](#sopsproviderspec)</sup></sup>
+
+
+
+Selector for resources and their labels or selecting origin namespaces
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b><a href="#sopsproviderspecsopsindexmatchexpressionsindex">matchExpressions</a></b></td>
+        <td>[]object</td>
+        <td>
+          matchExpressions is a list of label selector requirements. The requirements are ANDed.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>matchLabels</b></td>
+        <td>map[string]string</td>
+        <td>
+          matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels
+map is equivalent to an element of matchExpressions, whose key field is "key", the
+operator is "In", and the values array contains only "value". The requirements are ANDed.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#sopsproviderspecsopsindexnamespaceselector">namespaceSelector</a></b></td>
+        <td>object</td>
+        <td>
+          NamespaceSelector for filtering namespaces by labels where items can be located in<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### SopsProvider.spec.sops[index].matchExpressions[index]
+<sup><sup>[↩ Parent](#sopsproviderspecsopsindex)</sup></sup>
+
+
+
+A label selector requirement is a selector that contains values, a key, and an operator that
+relates the key and values.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>key</b></td>
+        <td>string</td>
+        <td>
+          key is the label key that the selector applies to.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>operator</b></td>
+        <td>string</td>
+        <td>
+          operator represents a key's relationship to a set of values.
+Valid operators are In, NotIn, Exists and DoesNotExist.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          values is an array of string values. If the operator is In or NotIn,
+the values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### SopsProvider.spec.sops[index].namespaceSelector
+<sup><sup>[↩ Parent](#sopsproviderspecsopsindex)</sup></sup>
+
+
+
+NamespaceSelector for filtering namespaces by labels where items can be located in
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b><a href="#sopsproviderspecsopsindexnamespaceselectormatchexpressionsindex">matchExpressions</a></b></td>
+        <td>[]object</td>
+        <td>
+          matchExpressions is a list of label selector requirements. The requirements are ANDed.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>matchLabels</b></td>
+        <td>map[string]string</td>
+        <td>
+          matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels
+map is equivalent to an element of matchExpressions, whose key field is "key", the
+operator is "In", and the values array contains only "value". The requirements are ANDed.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### SopsProvider.spec.sops[index].namespaceSelector.matchExpressions[index]
+<sup><sup>[↩ Parent](#sopsproviderspecsopsindexnamespaceselector)</sup></sup>
+
+
+
+A label selector requirement is a selector that contains values, a key, and an operator that
+relates the key and values.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>key</b></td>
+        <td>string</td>
+        <td>
+          key is the label key that the selector applies to.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>operator</b></td>
+        <td>string</td>
+        <td>
+          operator represents a key's relationship to a set of values.
+Valid operators are In, NotIn, Exists and DoesNotExist.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          values is an array of string values. If the operator is In or NotIn,
+the values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -1806,12 +1989,13 @@ merge patch.<br/>
 </table>
 
 
-### SopsProvider.spec.sops[index]
+### SopsProvider.spec.workloadIdentity
 <sup><sup>[↩ Parent](#sopsproviderspec)</sup></sup>
 
 
 
-Selector for resources and their labels or selecting origin namespaces
+WorkloadIdentity authenticates with short-lived ServiceAccount tokens instead
+of stored credentials. Only this provider's selected resources can use it.
 
 <table>
     <thead>
@@ -1823,39 +2007,57 @@ Selector for resources and their labels or selecting origin namespaces
         </tr>
     </thead>
     <tbody><tr>
-        <td><b><a href="#sopsproviderspecsopsindexmatchexpressionsindex">matchExpressions</a></b></td>
-        <td>[]object</td>
-        <td>
-          matchExpressions is a list of label selector requirements. The requirements are ANDed.<br/>
-        </td>
-        <td>false</td>
-      </tr><tr>
-        <td><b>matchLabels</b></td>
-        <td>map[string]string</td>
-        <td>
-          matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels
-map is equivalent to an element of matchExpressions, whose key field is "key", the
-operator is "In", and the values array contains only "value". The requirements are ANDed.<br/>
-        </td>
-        <td>false</td>
-      </tr><tr>
-        <td><b><a href="#sopsproviderspecsopsindexnamespaceselector">namespaceSelector</a></b></td>
+        <td><b><a href="#sopsproviderspecworkloadidentityserviceaccountref">serviceAccountRef</a></b></td>
         <td>object</td>
         <td>
-          NamespaceSelector for filtering namespaces by labels where items can be located in<br/>
+          ServiceAccountReference identifies the account whose tokens may be requested.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>audience</b></td>
+        <td>string</td>
+        <td>
+          Audience overrides the backend's default audience for Kubernetes tokens.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#sopsproviderspecworkloadidentityaws">aws</a></b></td>
+        <td>object</td>
+        <td>
+          AWSWorkloadIdentity uses STS AssumeRoleWithWebIdentity to access AWS KMS.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#sopsproviderspecworkloadidentityazure">azure</a></b></td>
+        <td>object</td>
+        <td>
+          AzureWorkloadIdentity uses an Entra federated identity to access one Key Vault.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#sopsproviderspecworkloadidentitygcp">gcp</a></b></td>
+        <td>object</td>
+        <td>
+          GCPWorkloadIdentity uses Workload Identity Federation to access Cloud KMS.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#sopsproviderspecworkloadidentityvault">vault</a></b></td>
+        <td>object</td>
+        <td>
+          VaultWorkloadIdentity uses Kubernetes auth for Vault or OpenBao transit.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
 </table>
 
 
-### SopsProvider.spec.sops[index].matchExpressions[index]
-<sup><sup>[↩ Parent](#sopsproviderspecsopsindex)</sup></sup>
+### SopsProvider.spec.workloadIdentity.serviceAccountRef
+<sup><sup>[↩ Parent](#sopsproviderspecworkloadidentity)</sup></sup>
 
 
 
-A label selector requirement is a selector that contains values, a key, and an operator that
-relates the key and values.
+ServiceAccountReference identifies the account whose tokens may be requested.
 
 <table>
     <thead>
@@ -1867,40 +2069,29 @@ relates the key and values.
         </tr>
     </thead>
     <tbody><tr>
-        <td><b>key</b></td>
+        <td><b>name</b></td>
         <td>string</td>
         <td>
-          key is the label key that the selector applies to.<br/>
+          <br/>
         </td>
         <td>true</td>
       </tr><tr>
-        <td><b>operator</b></td>
+        <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          operator represents a key's relationship to a set of values.
-Valid operators are In, NotIn, Exists and DoesNotExist.<br/>
+          <br/>
         </td>
         <td>true</td>
-      </tr><tr>
-        <td><b>values</b></td>
-        <td>[]string</td>
-        <td>
-          values is an array of string values. If the operator is In or NotIn,
-the values array must be non-empty. If the operator is Exists or DoesNotExist,
-the values array must be empty. This array is replaced during a strategic
-merge patch.<br/>
-        </td>
-        <td>false</td>
       </tr></tbody>
 </table>
 
 
-### SopsProvider.spec.sops[index].namespaceSelector
-<sup><sup>[↩ Parent](#sopsproviderspecsopsindex)</sup></sup>
+### SopsProvider.spec.workloadIdentity.aws
+<sup><sup>[↩ Parent](#sopsproviderspecworkloadidentity)</sup></sup>
 
 
 
-NamespaceSelector for filtering namespaces by labels where items can be located in
+AWSWorkloadIdentity uses STS AssumeRoleWithWebIdentity to access AWS KMS.
 
 <table>
     <thead>
@@ -1912,32 +2103,29 @@ NamespaceSelector for filtering namespaces by labels where items can be located 
         </tr>
     </thead>
     <tbody><tr>
-        <td><b><a href="#sopsproviderspecsopsindexnamespaceselectormatchexpressionsindex">matchExpressions</a></b></td>
-        <td>[]object</td>
+        <td><b>region</b></td>
+        <td>string</td>
         <td>
-          matchExpressions is a list of label selector requirements. The requirements are ANDed.<br/>
+          Region selects the regional STS endpoint. KMS uses each key ARN's region.<br/>
         </td>
-        <td>false</td>
+        <td>true</td>
       </tr><tr>
-        <td><b>matchLabels</b></td>
-        <td>map[string]string</td>
+        <td><b>roleARN</b></td>
+        <td>string</td>
         <td>
-          matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels
-map is equivalent to an element of matchExpressions, whose key field is "key", the
-operator is "In", and the values array contains only "value". The requirements are ANDed.<br/>
+          <br/>
         </td>
-        <td>false</td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
 
-### SopsProvider.spec.sops[index].namespaceSelector.matchExpressions[index]
-<sup><sup>[↩ Parent](#sopsproviderspecsopsindexnamespaceselector)</sup></sup>
+### SopsProvider.spec.workloadIdentity.azure
+<sup><sup>[↩ Parent](#sopsproviderspecworkloadidentity)</sup></sup>
 
 
 
-A label selector requirement is a selector that contains values, a key, and an operator that
-relates the key and values.
+AzureWorkloadIdentity uses an Entra federated identity to access one Key Vault.
 
 <table>
     <thead>
@@ -1949,28 +2137,116 @@ relates the key and values.
         </tr>
     </thead>
     <tbody><tr>
-        <td><b>key</b></td>
+        <td><b>clientID</b></td>
         <td>string</td>
         <td>
-          key is the label key that the selector applies to.<br/>
+          <br/>
         </td>
         <td>true</td>
       </tr><tr>
-        <td><b>operator</b></td>
+        <td><b>tenantID</b></td>
         <td>string</td>
         <td>
-          operator represents a key's relationship to a set of values.
-Valid operators are In, NotIn, Exists and DoesNotExist.<br/>
+          <br/>
         </td>
         <td>true</td>
       </tr><tr>
-        <td><b>values</b></td>
-        <td>[]string</td>
+        <td><b>vaultURL</b></td>
+        <td>string</td>
         <td>
-          values is an array of string values. If the operator is In or NotIn,
-the values array must be non-empty. If the operator is Exists or DoesNotExist,
-the values array must be empty. This array is replaced during a strategic
-merge patch.<br/>
+          VaultURL pins the destination allowed in SOPS metadata.<br/>
+        </td>
+        <td>true</td>
+      </tr></tbody>
+</table>
+
+
+### SopsProvider.spec.workloadIdentity.gcp
+<sup><sup>[↩ Parent](#sopsproviderspecworkloadidentity)</sup></sup>
+
+
+
+GCPWorkloadIdentity uses Workload Identity Federation to access Cloud KMS.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>provider</b></td>
+        <td>string</td>
+        <td>
+          Provider is projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>serviceAccount</b></td>
+        <td>string</td>
+        <td>
+          ServiceAccount optionally impersonates this Google service account email.
+Without it, grant KMS access directly to the federated principal.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### SopsProvider.spec.workloadIdentity.vault
+<sup><sup>[↩ Parent](#sopsproviderspecworkloadidentity)</sup></sup>
+
+
+
+VaultWorkloadIdentity uses Kubernetes auth for Vault or OpenBao transit.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>address</b></td>
+        <td>string</td>
+        <td>
+          Address pins the destination allowed in SOPS metadata. HTTPS is required.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>role</b></td>
+        <td>string</td>
+        <td>
+          <br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>caBundle</b></td>
+        <td>string</td>
+        <td>
+          CABundle contains PEM certificates for a private Vault CA.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>mount</b></td>
+        <td>string</td>
+        <td>
+          Mount is the Kubernetes auth mount, without the auth/ prefix.<br/>
+          <br/>
+            <i>Default</i>: kubernetes<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>namespace</b></td>
+        <td>string</td>
+        <td>
+          Namespace is the Vault Enterprise namespace, if required.<br/>
         </td>
         <td>false</td>
       </tr></tbody>

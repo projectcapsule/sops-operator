@@ -250,10 +250,127 @@ spec:
                   type: object
                   x-kubernetes-map-type: atomic
                 type: array
+              workloadIdentity:
+                description: |-
+                  WorkloadIdentity authenticates with short-lived ServiceAccount tokens instead
+                  of stored credentials. Only this provider's selected resources can use it.
+                properties:
+                  audience:
+                    description: Audience overrides the backend's default audience
+                      for Kubernetes tokens.
+                    minLength: 1
+                    type: string
+                  aws:
+                    description: AWSWorkloadIdentity uses STS AssumeRoleWithWebIdentity
+                      to access AWS KMS.
+                    properties:
+                      region:
+                        description: Region selects the regional STS endpoint. KMS
+                          uses each key ARN's region.
+                        minLength: 1
+                        type: string
+                      roleARN:
+                        pattern: ^arn:aws[a-z-]*:iam::[0-9]{12}:role/.+$
+                        type: string
+                    required:
+                    - region
+                    - roleARN
+                    type: object
+                  azure:
+                    description: AzureWorkloadIdentity uses an Entra federated identity
+                      to access one Key Vault.
+                    properties:
+                      clientID:
+                        minLength: 1
+                        type: string
+                      tenantID:
+                        minLength: 1
+                        type: string
+                      vaultURL:
+                        description: VaultURL pins the destination allowed in SOPS
+                          metadata.
+                        pattern: ^https://[^/?#]+/?$
+                        type: string
+                    required:
+                    - clientID
+                    - tenantID
+                    - vaultURL
+                    type: object
+                  gcp:
+                    description: GCPWorkloadIdentity uses Workload Identity Federation
+                      to access Cloud KMS.
+                    properties:
+                      provider:
+                        description: Provider is projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER.
+                        pattern: ^projects/[0-9]+/locations/global/workloadIdentityPools/[^/]+/providers/[^/]+$
+                        type: string
+                      serviceAccount:
+                        description: |-
+                          ServiceAccount optionally impersonates this Google service account email.
+                          Without it, grant KMS access directly to the federated principal.
+                        pattern: ^[^/@]+@[^/]+\.iam\.gserviceaccount\.com$
+                        type: string
+                    required:
+                    - provider
+                    type: object
+                  serviceAccountRef:
+                    description: ServiceAccountReference identifies the account whose
+                      tokens may be requested.
+                    properties:
+                      name:
+                        minLength: 1
+                        type: string
+                      namespace:
+                        minLength: 1
+                        type: string
+                    required:
+                    - name
+                    - namespace
+                    type: object
+                  vault:
+                    description: VaultWorkloadIdentity uses Kubernetes auth for Vault
+                      or OpenBao transit.
+                    properties:
+                      address:
+                        description: Address pins the destination allowed in SOPS
+                          metadata. HTTPS is required.
+                        pattern: ^https://[^/?#]+/?$
+                        type: string
+                      caBundle:
+                        description: CABundle contains PEM certificates for a private
+                          Vault CA.
+                        type: string
+                      mount:
+                        default: kubernetes
+                        description: Mount is the Kubernetes auth mount, without the
+                          auth/ prefix.
+                        pattern: ^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$
+                        type: string
+                      namespace:
+                        description: Namespace is the Vault Enterprise namespace,
+                          if required.
+                        type: string
+                      role:
+                        minLength: 1
+                        type: string
+                    required:
+                    - address
+                    - role
+                    type: object
+                required:
+                - serviceAccountRef
+                type: object
+                x-kubernetes-validations:
+                - message: exactly one of aws, azure, gcp or vault is required
+                  rule: '(has(self.aws) ? 1 : 0) + (has(self.azure) ? 1 : 0) + (has(self.gcp)
+                    ? 1 : 0) + (has(self.vault) ? 1 : 0) == 1'
             required:
-            - keys
             - sops
             type: object
+            x-kubernetes-validations:
+            - message: keys and workloadIdentity are mutually exclusive
+              rule: '!has(self.workloadIdentity) || !has(self.keys) || size(self.keys)
+                == 0'
           status:
             description: SopsProviderStatus defines the observed state of SopsProvider.
             properties:
