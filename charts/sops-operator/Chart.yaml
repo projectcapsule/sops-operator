@@ -20,3 +20,7 @@ keywords:
 - gitops
 sources:
   - https://github.com/peak-scale/sops-operator/docs
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: Support for configuring revisionHistoryLimit on the operator deployment
