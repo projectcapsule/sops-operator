@@ -82,6 +82,7 @@ The following Values are available for this chart.
 | rbac.enabled | bool | `true` | Enable bootstraping of RBAC resources |
 | rbac.secretsRole.create | bool | `false` |  |
 | rbac.secretsRole.labels."rbac.authorization.k8s.io/aggregate-to-admin" | string | `"true"` |  |
+| rbac.serviceAccountTokenAccess | list | `[]` | Accounts for which the chart grants workload identity token-request access. Each entry needs name and namespace. Empty grants no token-request permissions; self-managed RBAC can grant access separately. |
 | readinessProbe | object | `{"httpGet":{"path":"/readyz","port":10080}}` | Configure the readiness probe using Deployment probe spec |
 | replicaCount | int | `1` | Amount of replicas |
 | resources | object | `{}` | Set the resource requests/limits |

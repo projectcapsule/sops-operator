@@ -25,7 +25,7 @@ func primaryResourcePredicate() predicate.Predicate {
 }
 
 // sopsProviderStatusPredicate only fans provider updates out to secret
-// controllers when the usable provider set or readiness changes. In
+// controllers when configuration, the usable provider set or readiness changes. In
 // particular, condition timestamps, messages, reasons and observed generation
 // do not cause every SopsSecret to be reconciled.
 func sopsProviderStatusPredicate() predicate.Predicate {
@@ -37,6 +37,10 @@ func sopsProviderStatusPredicate() predicate.Predicate {
 			newProvider, newOK := e.ObjectNew.(*sopsv1alpha1.SopsProvider)
 			if !oldOK || !newOK {
 				return false
+			}
+
+			if oldProvider.Generation != newProvider.Generation {
+				return true
 			}
 
 			return providerStatusChanged(&oldProvider.Status, &newProvider.Status)

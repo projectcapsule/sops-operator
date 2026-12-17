@@ -1,0 +1,6 @@
+rbac:
+  serviceAccountTokenAccess:
+    - name: sops-decryptor
+      namespace: tenant-a
+    - name: sops-decryptor
+      namespace: tenant-b

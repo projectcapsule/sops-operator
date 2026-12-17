@@ -74,6 +74,8 @@ crds:
 rbac:
   # -- Enable bootstraping of RBAC resources
   enabled: true
+  # -- Accounts for which the chart grants workload identity token-request access. Each entry needs name and namespace. Empty grants no token-request permissions; self-managed RBAC can grant access separately.
+  serviceAccountTokenAccess: []
   # Role for delegating secrets
   secretsRole:
     create: false

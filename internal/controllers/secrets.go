@@ -75,10 +75,29 @@ func fetchDecryptionProviders(
 		return nil, nil, nil, errors.NewNoDecryptionProviderError(secret)
 	}
 
+	identityOnly := false
+	legacy := false
+
+	for _, provider := range matchingProviders {
+		if provider.Spec.WorkloadIdentity != nil {
+			identityOnly = true
+		} else {
+			legacy = true
+		}
+	}
+
+	if identityOnly && legacy {
+		return nil, nil, nil, fmt.Errorf("workload identity and legacy providers both select this resource; use disjoint provider selectors")
+	}
+
 	// Initialize Temporary Decryptor
 	decryptor, cleanup, err := decryptor.NewSOPSTempDecryptor()
 	if err != nil {
 		return nil, nil, nil, err
+	}
+
+	if identityOnly {
+		decryptor.UseWorkloadIdentitiesOnly()
 	}
 
 	if !cfg.EnableStatus && len(status.Providers) > 0 {
@@ -91,6 +110,14 @@ func fetchDecryptionProviders(
 			status.Providers = append(status.Providers,
 				api.NewOrigin(&provider),
 			)
+		}
+
+		if provider.Spec.WorkloadIdentity != nil {
+			if err := decryptor.AddWorkloadIdentity(ctx, c, &provider.Spec); err != nil {
+				return nil, nil, cleanup, fmt.Errorf("provider %s: %w", provider.Name, err)
+			}
+
+			continue
 		}
 
 		for _, sec := range provider.Status.Providers {
@@ -106,14 +133,14 @@ func fetchDecryptionProviders(
 
 	sopsFormat, encrypted, err := sops.IsEncrypted(secret)
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, cleanup, err
 	}
 
 	// Reject unencrypted secrets
 	if !encrypted {
 		err = fmt.Errorf("secret missing SOPS encryption marker (not encrypted)")
 
-		return nil, nil, nil, err
+		return nil, nil, cleanup, err
 	}
 
 	return sopsFormat, decryptor, cleanup, nil

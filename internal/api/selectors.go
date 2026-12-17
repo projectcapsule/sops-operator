@@ -77,7 +77,7 @@ func (s *NamespacedSelector) SingleMatch(
 		}
 
 		// If NamespaceSelector is set, ensure the object's namespace is included
-		if len(namespaceSet) > 0 && !namespaceSet[obj.GetNamespace()] {
+		if s.NamespaceSelector != nil && !namespaceSet[obj.GetNamespace()] {
 			return false, nil
 		}
 	}
@@ -155,10 +155,8 @@ func (s *NamespacedSelector) MatchObjects(
 	var finalMatchingObjects []metav1.Object
 
 	for _, obj := range labelFilteredObjects {
-		if len(namespaceSet) > 0 {
-			if _, exists := namespaceSet[obj.GetNamespace()]; !exists {
-				continue // Skip objects in disallowed namespaces
-			}
+		if _, exists := namespaceSet[obj.GetNamespace()]; !exists {
+			continue // Skip objects in disallowed namespaces
 		}
 
 		finalMatchingObjects = append(finalMatchingObjects, obj)
