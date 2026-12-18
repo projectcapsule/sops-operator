@@ -18,7 +18,7 @@ vars:
   PLATFORMS: '{{.PLATFORMS | default "linux/amd64,linux/arm64"}}'
   BASE_IMAGE_TAG: '{{.BASE_IMAGE_TAG | default "ko.local/projectcapsule/sops-operator:base"}}'
   KIND_CLUSTER: '{{.KIND_CLUSTER | default "sops-operator"}}'
-  KIND_NODE_IMAGE: '{{.KIND_NODE_IMAGE | default "kindest/node:v1.35.0"}}'
+  KIND_NODE_IMAGE: '{{.KIND_NODE_IMAGE | default "kindest/node:v1.37.0"}}'
   GO_TEST_FLAGS: '{{.GO_TEST_FLAGS | default "-race"}}'
   DOCS_BASE_URL: '{{.DOCS_BASE_URL | default "https://sops.addons.projectcapsule.dev/"}}'
   ENTERPRISE_REGISTRY: '{{.ENTERPRISE_REGISTRY | default "registry.projectcapsule.dev"}}'
