@@ -21,7 +21,7 @@ require (
 	github.com/hashicorp/vault/api v1.23.0
 	github.com/moby/moby/api v1.57.0
 	github.com/onsi/ginkgo/v2 v2.35.0
-	github.com/onsi/gomega v1.44.0
+	github.com/onsi/gomega v1.45.0
 	github.com/ory/dockertest/v4 v4.0.1
 	github.com/projectcapsule/capsule v0.15.2
 	github.com/prometheus/client_golang v1.25.0
